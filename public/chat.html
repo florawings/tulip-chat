@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Tulip Chat</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#e6e6e6;
+}
+
+#app{
+display:flex;
+height:100vh;
+}
+
+#sidebar{
+width:220px;
+background:#2f3136;
+color:white;
+padding:10px;
+}
+
+#rooms div{
+padding:6px;
+cursor:pointer;
+}
+
+#rooms div:hover{
+background:#40444b;
+}
+
+#users{
+margin-top:20px;
+font-size:14px;
+}
+
+#chat{
+flex:1;
+display:flex;
+flex-direction:column;
+}
+
+#topbar{
+background:#7289da;
+color:white;
+padding:10px;
+}
+
+#messages{
+flex:1;
+overflow:auto;
+padding:10px;
+background:white;
+}
+
+.msg{
+margin:5px 0;
+}
+
+.username{
+font-weight:bold;
+}
+
+#inputbar{
+display:flex;
+padding:10px;
+background:#ddd;
+}
+
+#input{
+flex:1;
+padding:8px;
+}
+
+button{
+padding:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="app">
+
+<div id="sidebar">
+
+<h3>Rooms</h3>
+
+<div id="rooms">
+<div onclick="joinRoom('main')">Main Room</div>
+<div onclick="joinRoom('public')">Public Room</div>
+<div onclick="joinRoom('adult')">Adult Room</div>
+</div>
+
+<h3>Online</h3>
+<div id="users"></div>
+
+</div>
+
+<div id="chat">
+
+<div id="topbar">
+<span id="roomName">Main Room</span>
+</div>
+
+<div id="messages"></div>
+
+<div id="inputbar">
+<input id="input" placeholder="Type message">
+<button onclick="send()">Send</button>
+</div>
+
+</div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+const socket = io();
+
+let username = prompt("Enter username");
+let room = "main";
+
+socket.emit("joinRoom",room);
+
+function joinRoom(r){
+
+room = r;
+
+document.getElementById("roomName").innerText = r;
+
+document.getElementById("messages").innerHTML = "";
+
+socket.emit("joinRoom",r);
+
+}
+
+function send(){
+
+let input = document.getElementById("input");
+
+if(!input.value) return;
+
+socket.emit("chatMessage",{
+username:username,
+room:room,
+message:input.value
+});
+
+input.value="";
+
+}
+
+socket.on("message",data=>{
+
+let div=document.createElement("div");
+
+div.className="msg";
+
+div.innerHTML="<span class='username'>"+data.username+":</span> "+data.message;
+
+document.getElementById("messages").appendChild(div);
+
+});
+
+</script>
+
+</body>
+</html>
